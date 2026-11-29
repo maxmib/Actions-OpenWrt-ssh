@@ -11,10 +11,11 @@
 # Modify default IP
 sed -i 's/192.168.1.1/192.168.199.1/g' package/base-files/files/bin/config_generate
 #sed -i 's/9625784cf2e4fd9842f1d407681ce4878b5b0dcddbcd31c6135114a30c71e6a8/5de8c8e29aaa3fb9cc6b47bb27299f271354ebb72514e3accadc7d38b5bbaa72/g' feeds/packages/utils/jq/Makefile
-sed -i 's/result.insecure = "0"/result.insecure = "1"/g' package/feeds/helloworld/luci-app-ssr-plus/root/usr/share/shadowsocksr/subscribe.lua
-sed -i 's/7a0154d2de18373e52783d1b64cf5204471049c2d2c64f0b3323d7f430aa4275/da5af052265fbfba7a11ee4195257f9bc13f44d054d8fdcbace0639360870035/g' feeds/helloworld/simple-obfs/Makefile
-sed -i 's/b3898ad0a557bc8b0bbb2f3888101d461944239b0b7d4d4c6f164d73694a4595/9d2293f16629d1e30ede304ccddbaaa4e922c1c5e7ea04cef0e9d274aafa6109/g' feeds/helloworld/shadowsocks-libev/Makefile
+#sed -i 's/result.insecure = "0"/result.insecure = "1"/g' package/feeds/helloworld/luci-app-ssr-plus/root/usr/share/shadowsocksr/subscribe.lua
+#sed -i 's/7a0154d2de18373e52783d1b64cf5204471049c2d2c64f0b3323d7f430aa4275/da5af052265fbfba7a11ee4195257f9bc13f44d054d8fdcbace0639360870035/g' feeds/helloworld/simple-obfs/Makefile
+#sed -i 's/b3898ad0a557bc8b0bbb2f3888101d461944239b0b7d4d4c6f164d73694a4595/9d2293f16629d1e30ede304ccddbaaa4e922c1c5e7ea04cef0e9d274aafa6109/g' feeds/helloworld/shadowsocks-libev/Makefile
 find feeds/helloworld/ -name "Makefile" -exec sed -i 's/PKG_MIRROR_HASH:=.*/PKG_MIRROR_HASH:=skip/g' {} +
+sed -i 's/+3proxy//g' feeds/helloworld/luci-app-ssr-plus/Makefile
 
 
 # Set Rust build arg llvm.download-ci-llvm to false.
