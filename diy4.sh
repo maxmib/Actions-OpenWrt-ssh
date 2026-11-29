@@ -18,8 +18,18 @@ find feeds/helloworld/ -name "Makefile" -exec sed -i 's/PKG_MIRROR_HASH:=.*/PKG_
 #sed -i 's/+3proxy//g' feeds/helloworld/luci-app-ssr-plus/Makefile
 # 移除 luci-app-ssr-plus 中缺失的 3proxy 和 kcptun-client 依赖，防止 apk 打包报错
 #sed -i 's/+3proxy//g; s/+kcptun-client//g' feeds/helloworld/luci-app-ssr-plus/Makefile
+# 1. 在 .config 中明确禁用 SSR-Plus 的 HTTP 代理 (3proxy) 和 Kcptun 组件
 sed -i '/CONFIG_PACKAGE_luci-app-ssr-plus_INCLUDE_Http_Proxy/d' .config
+sed -i '/CONFIG_PACKAGE_luci-app-ssr-plus_INCLUDE_Kcptun/d' .config
 echo "# CONFIG_PACKAGE_luci-app-ssr-plus_INCLUDE_Http_Proxy is not set" >> .config
+echo "# CONFIG_PACKAGE_luci-app-ssr-plus_INCLUDE_Kcptun is not set" >> .config
+
+# 2. 双保险：直接从 luci-app-ssr-plus 的 Makefile 中移除这两个缺失的依赖声明
+sed -i '/INCLUDE_Http_Proxy:3proxy/d; /INCLUDE_Kcptun:kcptun-client/d' package/feeds/helloworld/luci-app-ssr-plus/Makefile
+
+# 3. 移除 serverchan 对缺失的 wrtbwmon 的依赖
+#sed -i 's/+wrtbwmon//g' package/luci-app-serverchan/Makefile
+
 
 
 
