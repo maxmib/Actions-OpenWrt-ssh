@@ -18,7 +18,9 @@ find feeds/helloworld/ -name "Makefile" -exec sed -i 's/PKG_MIRROR_HASH:=.*/PKG_
 #sed -i 's/+3proxy//g' feeds/helloworld/luci-app-ssr-plus/Makefile
 # 移除 luci-app-ssr-plus 中缺失的 3proxy 和 kcptun-client 依赖，防止 apk 打包报错
 #sed -i 's/+3proxy//g; s/+kcptun-client//g' feeds/helloworld/luci-app-ssr-plus/Makefile
+sed -i '/CONFIG_PACKAGE_luci-app-ssr-plus_INCLUDE_Http_Proxy/d' .config
 echo "# CONFIG_PACKAGE_luci-app-ssr-plus_INCLUDE_Http_Proxy is not set" >> .config
+
 
 
 # Set Rust build arg llvm.download-ci-llvm to false.
