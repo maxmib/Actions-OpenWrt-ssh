@@ -128,22 +128,22 @@ jobs:
         cd openwrt
 
         rm -rf feeds/packages/net/natmap
-        wget -r --no-parent https://cdn.jsdelivr.net/gh/immortalwrt/packages@master/net/natmap/
-        cp -rf cdn.jsdelivr.net/gh/immortalwrt/packages@master/net/natmap feeds/packages/net/natmap/
+        wget -r --no-parent https://cdn.jsdelivr.net/gh/immortalwrt/packages@openwrt-24.10/net/natmap/
+        cp -rf cdn.jsdelivr.net/gh/immortalwrt/packages@openwrt-24.10/net/natmap feeds/packages/net/natmap/
         rm -rf cdn.jsdelivr.net
         find feeds/packages/net/natmap -name index.html -exec rm {} \;
 
         rm -rf feeds/packages/net/ddns-go
-        wget -r --no-parent https://cdn.jsdelivr.net/gh/immortalwrt/packages@master/net/ddns-go/
-        cp -rf cdn.jsdelivr.net/gh/immortalwrt/packages@master/net/ddns-go feeds/packages/net/ddns-go/
+        wget -r --no-parent https://cdn.jsdelivr.net/gh/immortalwrt/packages@openwrt-24.10/net/ddns-go/
+        cp -rf cdn.jsdelivr.net/gh/immortalwrt/packages@openwrt-24.10/net/ddns-go feeds/packages/net/ddns-go/
         rm -rf cdn.jsdelivr.net
         find feeds/packages/net/ddns-go -name index.html -exec rm {} \;    
 
         rm -rf feeds/packages/net/frp
-        wget -r --no-parent https://jsdelivr.net
+        wget -r --no-parent https://cdn.jsdelivr.net/gh/immortalwrt/packages@openwrt-24.10/net/frp/
         cp -rf cdn.jsdelivr.net/gh/immortalwrt/packages@openwrt-24.10/net/frp feeds/packages/net/frp/
         rm -rf cdn.jsdelivr.net
-        find feeds/packages/net/frp -name index.html -exec rm {} \;
+        find feeds/packages/net/frp -name index.html -exec rm {} \; 
 
 
         rm -rf feeds/packages/net/xray-core
