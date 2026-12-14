@@ -158,12 +158,6 @@ jobs:
         find feeds/packages/net/frp -name index.html -exec rm {} \; 
 
 
-        rm -rf feeds/packages/net/xray-core
-        git clone --depth 1 -b revert-1737-xray-core-25.6.8 https://github.com/fw876/helloworld.git /tmp/hw_old
-        cp -rf /tmp/hw_old/xray-core feeds/packages/net/xray-core
-        rm -rf /tmp/hw_old
-
-
         ./scripts/feeds update -i
         ./scripts/feeds install -a -f
 
