@@ -33,7 +33,7 @@ env:
   DIY_P2_SH: diy4.sh
   UPLOAD_BIN_DIR: true
   UPLOAD_FIRMWARE: true
-  UPLOAD_RELEASE: true
+  UPLOAD_RELEASE: false
   TZ: Asia/Shanghai
 
 jobs:
@@ -145,10 +145,10 @@ jobs:
         rm -rf cdn.jsdelivr.net
         find feeds/packages/net/frp -name index.html -exec rm {} \; 
 
-        wget "https://www.dropbox.com/scl/fi/uccikbibj772c4sekzbk7/luci-app-turboacc.zip?rlkey=yzhkk0lfzhrthn8hbl1qt8k5j&st=31820445&dl=1" -O luci-app-turboacc.zip
-        rm -rf feeds/luci/applications/luci-app-turboacc
-        unzip luci-app-turboacc.zip -d feeds/luci/applications/
-        rm -rf luci-app-turboacc.zip
+  #      wget "https://www.dropbox.com/scl/fi/uccikbibj772c4sekzbk7/luci-app-turboacc.zip?rlkey=yzhkk0lfzhrthn8hbl1qt8k5j&st=31820445&dl=1" -O luci-app-turboacc.zip
+   #     rm -rf feeds/luci/applications/luci-app-turboacc
+    #    unzip luci-app-turboacc.zip -d feeds/luci/applications/
+     #   rm -rf luci-app-turboacc.zip
 
     - name: Load custom configuration
       run: |
