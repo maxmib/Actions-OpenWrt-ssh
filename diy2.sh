@@ -12,7 +12,7 @@
 # Modify default IP
 #sed -i 's/192.168.1.1/10.0.0.1/g' package/base-files/files/bin/config_generate
 
-sed -i '$a src-git helloworld https://github.com/fw876/helloworld:revert-1737-xray-core-25.6.8' feeds.conf.default
+sed -i '$a src-git helloworld https://github.com/fw876/helloworld;revert-1737-xray-core-25.6.8' feeds.conf.default
 
 #sed -i '$a src-git small https://github.com/xiaorouji/openwrt-passwall' feeds.conf.default
 #sed -i '$a src-git small2 https://github.com/xiaorouji/openwrt-passwall2' feeds.conf.default
