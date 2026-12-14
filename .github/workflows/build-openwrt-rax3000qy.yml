@@ -108,6 +108,18 @@ jobs:
     - name: Update feeds
       run: cd openwrt && ./scripts/feeds update -a
 
+    - name: Remove built-in conflicting packages
+      run: |
+        cd openwrt
+        for pkg in $(ls feeds/helloworld); do
+          rm -rf feeds/luci/applications/$pkg
+          rm -rf feeds/packages/net/$pkg
+          rm -rf feeds/packages/libs/$pkg
+          rm -rf feeds/packages/utils/$pkg
+        done
+
+
+
     - name: Fix golang version
       run: |
         cd openwrt
