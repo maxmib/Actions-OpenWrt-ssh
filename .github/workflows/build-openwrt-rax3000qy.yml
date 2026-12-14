@@ -112,8 +112,7 @@ jobs:
       run: |
         cd openwrt
         rm -rf feeds/packages/lang/golang
-        git clone --depth 1 https://github.com/kenzok8/golang -b 1.27 feeds/packages/lang/golang
-        sed -i 's/GO_PKG_LDFLAGS:=/GO_PKG_LDFLAGS:=-extldflags "-fuse-ld=bfd" /g' feeds/packages/lang/golang/golang-package.mk
+        git clone --depth 1 https://github.com/kenzok8/golang -b 1.26 feeds/packages/lang/golang
 
     - name: Fix nodejs version
       run: |
@@ -141,14 +140,17 @@ jobs:
         find feeds/packages/net/ddns-go -name index.html -exec rm {} \;    
 
         rm -rf feeds/packages/net/frp
-        wget -r --no-parent https://cdn.jsdelivr.net/gh/immortalwrt/packages@master/net/frp/
-        cp -rf cdn.jsdelivr.net/gh/immortalwrt/packages@master/net/frp feeds/packages/net/frp/
+        wget -r --no-parent https://jsdelivr.net
+        cp -rf cdn.jsdelivr.net/gh/immortalwrt/packages@openwrt-24.10/net/frp feeds/packages/net/frp/
         rm -rf cdn.jsdelivr.net
-        find feeds/packages/net/frp -name index.html -exec rm {} \; 
+        find feeds/packages/net/frp -name index.html -exec rm {} \;
+
 
         rm -rf feeds/packages/net/xray-core
-        cp -rf feeds/helloworld/xray-core feeds/packages/net/xray-core
-        sed -i 's/CGO_ENABLED=1/CGO_ENABLED=0/g' feeds/packages/net/xray-core/Makefile
+        git clone --depth 1 -b revert-1737-xray-core-25.6.8 https://github.com/fw876/helloworld.git /tmp/hw_old
+        cp -rf /tmp/hw_old/xray-core feeds/packages/net/xray-core
+        rm -rf /tmp/hw_old
+
 
         ./scripts/feeds update -i
         ./scripts/feeds install -a -f
@@ -208,12 +210,6 @@ jobs:
       id: compile
       run: |
         cd openwrt
-        TOOLCHAIN_BIN=$(find staging_dir/toolchain-*/bin -maxdepth 0 | head -n 1)
-        if [ -f "$TOOLCHAIN_BIN/arm-openwrt-linux-muslgnueabi-gcc" ] && [ ! -f "$TOOLCHAIN_BIN/arm-openwrt-linux-muslgnueabi-gcc.real" ]; then
-          mv "$TOOLCHAIN_BIN/arm-openwrt-linux-muslgnueabi-gcc" "$TOOLCHAIN_BIN/arm-openwrt-linux-muslgnueabi-gcc.real"
-          printf '#!/bin/sh\nargs=""\nfor arg in "$@"; do\n  case "$arg" in\n    -fuse-ld=lld) args="$args -fuse-ld=bfd" ;;\n    *) args="$args \\"$arg\\"" ;;\n  esac\ndone\neval exec "$(dirname "$0")/arm-openwrt-linux-muslgnueabi-gcc.real" $args\n' > "$TOOLCHAIN_BIN/arm-openwrt-linux-muslgnueabi-gcc"
-          chmod +x "$TOOLCHAIN_BIN/arm-openwrt-linux-muslgnueabi-gcc"
-        fi
         echo -e "$(nproc) thread compile"
         make -j$(nproc) || make -j1 || make -j1 V=s
         echo "status=success" >> $GITHUB_OUTPUT
