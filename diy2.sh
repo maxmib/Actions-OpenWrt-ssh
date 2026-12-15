@@ -45,14 +45,14 @@ fi
 
 mkdir -p package/base-files/files/etc/uci-defaults
 cat << 'EOF' > package/base-files/files/etc/uci-defaults/99-custom-ssr-trigger
-uci -q batch <<-EOT
-  delete ucitrack.@shadowsocksr[0]
-  add ucitrack shadowsocksr
-  set ucitrack.@shadowsocksr[-1].init='shadowsocksr'
-  commit ucitrack
-EOT
+#!/bin/sh
+uci -q delete ucitrack.@shadowsocksr[0] 2>/dev/null || true
+uci add ucitrack shadowsocksr
+uci set ucitrack.@shadowsocksr[-1].init='shadowsocksr'
+uci commit ucitrack
 exit 0
 EOF
 chmod +x package/base-files/files/etc/uci-defaults/99-custom-ssr-trigger
+
 
 
