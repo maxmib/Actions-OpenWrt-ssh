@@ -40,3 +40,17 @@ if [[ -f "${RUST_MAKEFILE}" ]]; then
 else
   echo "File ${RUST_MAKEFILE} does not exist." >&2
 fi
+
+
+
+cat << 'EOF' >> openwrt/package/base-files/files/etc/uci-defaults/99-custom-ssr-trigger
+uci -q batch <<-EOT
+  delete ucitrack.@shadowsocksr[0]
+  add ucitrack shadowsocksr
+  set ucitrack.@shadowsocksr[-1].init='shadowsocksr'
+  commit ucitrack
+EOT
+exit 0
+EOF
+chmod +x openwrt/package/base-files/files/etc/uci-defaults/99-custom-ssr-trigger
+
