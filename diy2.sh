@@ -1,4 +1,3 @@
-
 #!/bin/bash
 #============================================================
 # https://github.com/P3TERX/Actions-OpenWrt
@@ -10,22 +9,34 @@
 #============================================================
 
 # Modify default IP
-#sed -i 's/192.168.1.1/10.0.0.1/g' package/base-files/files/bin/config_generate
-sed -i '/helloworld/d' feeds.conf.default
+sed -i 's/192.168.1.1/192.168.199.1/g' package/base-files/files/bin/config_generate
+#sed -i 's/9625784cf2e4fd9842f1d407681ce4878b5b0dcddbcd31c6135114a30c71e6a8/5de8c8e29aaa3fb9cc6b47bb27299f271354ebb72514e3accadc7d38b5bbaa72/g' feeds/packages/utils/jq/Makefile
+#sed -i 's/result.insecure = "0"/result.insecure = "1"/g' package/feeds/helloworld/luci-app-ssr-plus/root/usr/share/shadowsocksr/subscribe.lua
+#sed -i 's/7a0154d2de18373e52783d1b64cf5204471049c2d2c64f0b3323d7f430aa4275/da5af052265fbfba7a11ee4195257f9bc13f44d054d8fdcbace0639360870035/g' feeds/helloworld/simple-obfs/Makefile
+#sed -i 's/b3898ad0a557bc8b0bbb2f3888101d461944239b0b7d4d4c6f164d73694a4595/9d2293f16629d1e30ede304ccddbaaa4e922c1c5e7ea04cef0e9d274aafa6109/g' feeds/helloworld/shadowsocks-libev/Makefile
+find feeds/helloworld/ -name "Makefile" -exec sed -i 's/PKG_MIRROR_HASH:=.*/PKG_MIRROR_HASH:=skip/g' {} +
+#sed -i 's/+3proxy//g' feeds/helloworld/luci-app-ssr-plus/Makefile
+# 移除 luci-app-ssr-plus 中缺失的 3proxy 和 kcptun-client 依赖，防止 apk 打包报错
+#sed -i 's/+3proxy//g; s/+kcptun-client//g' feeds/helloworld/luci-app-ssr-plus/Makefile
+# 1. 在 .config 中明确禁用 SSR-Plus 的 HTTP 代理 (3proxy) 和 Kcptun 组件
+sed -i '/CONFIG_PACKAGE_luci-app-ssr-plus_INCLUDE_Http_Proxy/d' .config
+sed -i '/CONFIG_PACKAGE_luci-app-ssr-plus_INCLUDE_Kcptun/d' .config
+echo "# CONFIG_PACKAGE_luci-app-ssr-plus_INCLUDE_Http_Proxy is not set" >> .config
+echo "# CONFIG_PACKAGE_luci-app-ssr-plus_INCLUDE_Kcptun is not set" >> .config
 
-sed -i '$a src-git helloworld https://github.com/fw876/helloworld;revert-1737-xray-core-25.6.8' feeds.conf.default
+# 2. 双保险：直接从 luci-app-ssr-plus 的 Makefile 中移除这两个缺失的依赖声明
+sed -i '/INCLUDE_Http_Proxy:3proxy/d; /INCLUDE_Kcptun:kcptun-client/d' package/feeds/helloworld/luci-app-ssr-plus/Makefile
 
-#sed -i '$a src-git small https://github.com/xiaorouji/openwrt-passwall' feeds.conf.default
-#sed -i '$a src-git small2 https://github.com/xiaorouji/openwrt-passwall2' feeds.conf.default
-#sed -i '$a src-git small https://github.com/kenzok8/small' feeds.conf.default
-#sed -i '$a src-git kenzo https://github.com/kenzok8/openwrt-packages' feeds.conf.default
-#sed -i '$a src-git immortalwrt https://github.com/immortalwrt/packages' feeds.conf.default
+# 3. 移除 serverchan 对缺失的 wrtbwmon 的依赖
+#sed -i 's/+wrtbwmon//g' package/luci-app-serverchan/Makefile
 
 
-git clone https://github.com/tty228/luci-app-serverchan.git package/luci-app-serverchan
-git clone https://github.com/jerrykuku/luci-theme-argon.git  package/luci-theme-argon
-git clone https://github.com/jerrykuku/luci-app-argon-config.git  package/luci-app-argon-config
-git clone https://github.com/honwen/luci-app-aliddns.git  package/luci-app-aliddns
-#git clone https://github.com/ximiTech/luci-app-msd_lite.git  package/luci-app-msd_lite
-#git clone https://github.com/maxmib/luci-app-msd.git package/luci-app-msd_lite
-git clone https://github.com/maxmib/luci-app-msd-lite.git package/luci-app-msd_lite
+
+
+# Set Rust build arg llvm.download-ci-llvm to false.
+RUST_MAKEFILE="feeds/packages/lang/rust/Makefile"
+if [[ -f "${RUST_MAKEFILE}" ]]; then
+  sed -i 's/--set=llvm\.download-ci-llvm=true/--set=llvm.download-ci-llvm=false/' "${RUST_MAKEFILE}"
+else
+  echo "File ${RUST_MAKEFILE} does not exist." >&2
+fi
