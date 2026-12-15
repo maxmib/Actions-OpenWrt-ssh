@@ -43,7 +43,8 @@ fi
 
 
 
-cat << 'EOF' >> openwrt/package/base-files/files/etc/uci-defaults/99-custom-ssr-trigger
+mkdir -p package/base-files/files/etc/uci-defaults
+cat << 'EOF' > package/base-files/files/etc/uci-defaults/99-custom-ssr-trigger
 uci -q batch <<-EOT
   delete ucitrack.@shadowsocksr[0]
   add ucitrack shadowsocksr
@@ -52,5 +53,6 @@ uci -q batch <<-EOT
 EOT
 exit 0
 EOF
-chmod +x openwrt/package/base-files/files/etc/uci-defaults/99-custom-ssr-trigger
+chmod +x package/base-files/files/etc/uci-defaults/99-custom-ssr-trigger
+
 
