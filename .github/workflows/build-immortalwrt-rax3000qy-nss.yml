@@ -169,6 +169,13 @@ jobs:
         chmod +x $DIY_P2_SH
         cd openwrt
         $GITHUB_WORKSPACE/$DIY_P2_SH
+        
+        git config --global url."https://googlesource.com".insteadOf "https://kernel.org"
+        printf "\nvm.swappiness = 80\nvm.min_free_kbytes = 16384\nvm.vfs_cache_pressure = 150\nnet.netfilter.nf_conntrack_max = 8192\nnet.netfilter.nf_conntrack_tcp_timeout_established = 1800\n" >> package/base-files/files/etc/sysctl.conf
+        mkdir -p package/base-files/files/etc/uci-defaults
+        printf "#!/bin/sh\nuci -q set system.@system[0].zram_size_mb='64'\nuci -q set system.@system[0].zram_comp_algo='lz4'\nuci -q commit system\n/etc/init.d/zram restart 2>/dev/null\ngrep -q 'GOGC=' /etc/profile || echo 'export GOGC=30' >> /etc/profile\n[ -f /etc/rc.common ] && ! grep -q 'GOGC=' /etc/rc.common && sed -i '2i export GOGC=30' /etc/rc.common\nexit 0\n" > package/base-files/files/etc/uci-defaults/99-ram-optimize
+        chmod +x package/base-files/files/etc/uci-defaults/99-ram-optimize
+
 
     - name: SSH connection to Actions
       uses: maxmib/ssh2actions@v2.0
@@ -193,7 +200,6 @@ jobs:
     - name: Download package
       id: package
       run: |
-        git config --global url."https://googlesource.com".insteadOf "https://git.kernel.org/"        
         cd openwrt
         make defconfig
         make download -j8
