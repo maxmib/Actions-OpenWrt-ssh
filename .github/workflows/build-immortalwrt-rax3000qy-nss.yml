@@ -193,6 +193,7 @@ jobs:
     - name: Download package
       id: package
       run: |
+        git config --global url."https://googlesource.com".insteadOf "https://git.kernel.org/"        
         cd openwrt
         make defconfig
         make download -j8
