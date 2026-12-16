@@ -71,7 +71,7 @@ jobs:
         df -h
         sudo -E apt-get -qq update
         sudo apt install -y ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential \
-          bzip2 ccache clang cmake cpio curl device-tree-compiler ecj fastjar flex gawk gettext gcc-multilib \
+          bzip2 ccache clang cmake cpio curl device-tree-compiler ecj fastjar flex file gawk gettext gcc-multilib \
           g++-multilib git gnutls-dev gperf haveged help2man intltool lib32gcc-s1 libc6-dev-i386 libelf-dev \
           libglib2.0-dev libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses5-dev libncursesw5 \
           libncursesw5-dev libpython3-dev libreadline-dev libssl-dev libtool lld llvm lrzsz mkisofs msmtp \
@@ -170,10 +170,11 @@ jobs:
         cd openwrt
         $GITHUB_WORKSPACE/$DIY_P2_SH
         
-        git config --global url."https://googlesource.com".insteadOf "https://kernel.org"
+        git config --global url."https://kernel.googlesource.com".insteadOf "https://git.kernel.org"
         printf "\nvm.swappiness = 80\nvm.min_free_kbytes = 16384\nvm.vfs_cache_pressure = 150\nnet.netfilter.nf_conntrack_max = 8192\nnet.netfilter.nf_conntrack_tcp_timeout_established = 1800\n" >> package/base-files/files/etc/sysctl.conf
         mkdir -p package/base-files/files/etc/uci-defaults
         printf "#!/bin/sh\nuci -q set system.@system[0].zram_size_mb='64'\nuci -q set system.@system[0].zram_comp_algo='lz4'\nuci -q commit system\n/etc/init.d/zram restart 2>/dev/null\ngrep -q 'GOGC=' /etc/profile || echo 'export GOGC=30' >> /etc/profile\n[ -f /etc/rc.common ] && ! grep -q 'GOGC=' /etc/rc.common && sed -i '2i export GOGC=30' /etc/rc.common\nexit 0\n" > package/base-files/files/etc/uci-defaults/99-ram-optimize
+        printf "#!/bin/sh\nif [ -x /etc/init.d/qca-nss-ecm ]; then\n    /etc/init.d/qca-nss-ecm disable\n    grep -q '/etc/init.d/qca-nss-ecm start' /etc/rc.local || sed -i '/^exit 0/i (sleep 30 && /etc/init.d/qca-nss-ecm start) &' /etc/rc.local\nfi\nexit 0\n" > package/base-files/files/etc/uci-defaults/99-fix-ecm-boot
         chmod +x package/base-files/files/etc/uci-defaults/99-ram-optimize
 
 
