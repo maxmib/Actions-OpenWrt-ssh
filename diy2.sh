@@ -54,5 +54,21 @@ exit 0
 EOF
 chmod +x package/base-files/files/etc/uci-defaults/99-custom-ssr-trigger
 
+cat << 'EOF' > package/base-files/files/etc/uci-defaults/99-fix-ecm-boot
+#!/bin/sh
+
+# 1. 禁用 qca-nss-ecm 默认 S19 开机自启
+if [ -f /etc/init.d/qca-nss-ecm ]; then
+    /etc/init.d/qca-nss-ecm disable
+fi
+
+# 2. 在 /etc/rc.local 的 exit 0 前插入延迟 30 秒启动（防止重复写入）
+if [ -f /etc/rc.local ] && ! grep -q "qca-nss-ecm" /etc/rc.local; then
+    sed -i '/exit 0/i sleep 30 && /etc/init.d/qca-nss-ecm start &' /etc/rc.local
+fi
+
+exit 0
+EOF
+chmod +x package/base-files/files/etc/uci-defaults/99-fix-ecm-boot
 
 
