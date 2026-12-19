@@ -177,6 +177,13 @@ jobs:
         cd openwrt
         $GITHUB_WORKSPACE/$DIY_P2_SH
 
+        printf "\nvm.swappiness = 80\nvm.min_free_kbytes = 10240\nvm.vfs_cache_pressure = 150\nnet.netfilter.nf_conntrack_max = 8192\nnet.netfilter.nf_conntrack_tcp_timeout_established = 1800\n" >> package/base-files/files/etc/sysctl.conf
+        mkdir -p package/base-files/files/etc/uci-defaults
+        printf "#!/bin/sh\nuci -q set system.@system[0].zram_size_mb='64'\nuci -q set system.@system[0].zram_comp_algo='lz4'\nuci -q commit system\ngrep -q 'GOGC=' /etc/profile || echo 'export GOGC=30' >> /etc/profile\nif [ -f /etc/rc.common ] && ! grep -q 'GOGC=' /etc/rc.common; then\n    sed -i '1a export GOGC=30' /etc/rc.common\nfi\nuci -q set dhcp.@dnsmasq[0].cachesize='500'\nuci -q set dhcp.@dnsmasq[0].dnsforwardmax='30'\nuci -q set dhcp.@dnsmasq[0].min_cache_ttl='60'\nuci -q set dhcp.@dnsmasq[0].max_cache_ttl='3600'\nuci -q commit dhcp\nexit 0\n" > package/base-files/files/etc/uci-defaults/98-ram-optimize
+        printf "#!/bin/sh\nif [ -x /etc/init.d/qca-nss-ecm ]; then\n    /etc/init.d/qca-nss-ecm disable\n    grep -q '/etc/init.d/qca-nss-ecm start' /etc/rc.local || sed -i '/^exit 0/i (sleep 30 && /etc/init.d/qca-nss-ecm start) &' /etc/rc.local\nfi\nexit 0\n" > package/base-files/files/etc/uci-defaults/99-fix-ecm-boot
+        chmod +x package/base-files/files/etc/uci-defaults/98-ram-optimize package/base-files/files/etc/uci-defaults/99-fix-ecm-boot
+        
+    
     - name: SSH connection to Actions
       uses: maxmib/ssh2actions@v2.0
       if: (github.event.inputs.ssh == 'true' && github.event.inputs.ssh  != 'false') || contains(github.event.action, 'ssh')
