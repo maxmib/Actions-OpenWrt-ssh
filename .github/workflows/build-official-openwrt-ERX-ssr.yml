@@ -18,6 +18,7 @@ on:
         description: 'SSH connection to Actions'
         required: false
         default: 'false'
+        type: boolean
       commit:
         description: 'Github repo commit'
         required: false
@@ -27,7 +28,7 @@ env:
   REPO_URL: https://github.com/openwrt/openwrt
   REPO_BRANCH: master
   FEEDS_CONF: feeds.conf.default
-  CONFIG_FILE: erx-ssr.config
+  CONFIG_FILE: erx-ssr-snapshot.config
   DIY_P1_SH: diy3.sh
   DIY_P2_SH: diy4.sh
   UPLOAD_BIN_DIR: true
