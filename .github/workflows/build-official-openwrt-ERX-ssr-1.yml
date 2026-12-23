@@ -18,6 +18,7 @@ on:
         description: 'SSH connection to Actions'
         required: false
         default: 'false'
+        type: boolean
       commit:
         description: 'Github repo commit'
         required: false
