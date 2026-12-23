@@ -88,7 +88,7 @@ jobs:
       uses: klever1988/cachewrtbuild@main
       with:
         ccache: 'true'
-        mixkey: 'd2-cortexa7-vfpv4'
+        mixkey: 'rax3000m-cortexa7-vfpv4'
         prefix: ${{ github.workspace }}/openwrt
         
     - name: Load custom feeds
