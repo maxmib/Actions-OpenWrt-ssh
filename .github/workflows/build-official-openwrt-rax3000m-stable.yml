@@ -110,13 +110,17 @@ jobs:
         for feed in packages luci routing telephony; do
           if [ -d "feeds/$feed/.git" ]; then
             echo "正在同步回退官方 feed: $feed ..."
-            git -C "feeds/$feed" fetch --unshallow || true
+            git -C "feeds/$feed" fetch --depth=3000 || true
             COMMIT_HASH=$(git -C "feeds/$feed" rev-list -n 1 --before="$TARGET_DATE" HEAD)
             if [ -n "$COMMIT_HASH" ]; then
               git -C "feeds/$feed" reset --hard "$COMMIT_HASH"
+              echo "$feed 已回退至: $(git -C "feeds/$feed" log -1 --format='%h %ci')"
+            else
+              echo "警告: $feed 未找到早于 $TARGET_DATE 的提交！"
             fi
           fi
         done
+
 
     - name: Install feeds
       run: cd openwrt && ./scripts/feeds install -a
