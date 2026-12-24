@@ -28,7 +28,7 @@ env:
   REPO_URL: https://github.com/hzyitc/openwrt-redmi-ax3000
   REPO_BRANCH: ipq50xx-qsdk-kernel-5.4-openwrt-21.02-qsdk-11.5.05.841.1029
   FEEDS_CONF: feeds.conf.default
-  CONFIG_FILE: rax3000qy-nss.config
+  CONFIG_FILE: rax3000qy-openwrt-without-nss.config
   DIY_P1_SH: diy1.sh
   DIY_P2_SH: diy2.sh
   UPLOAD_BIN_DIR: true
