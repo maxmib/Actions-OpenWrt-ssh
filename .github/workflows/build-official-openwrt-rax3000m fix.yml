@@ -84,12 +84,12 @@ jobs:
       run: | 
         cd openwrt && git reset --hard ${{github.event.inputs.commit}}
 
-    - name: Enable build ccache
-      uses: klever1988/cachewrtbuild@main
-      with:
-        ccache: 'true'
-        mixkey: 'rax3000m-cortexa7-vfpv4'
-        prefix: ${{ github.workspace }}/openwrt
+ #   - name: Enable build ccache
+ #     uses: klever1988/cachewrtbuild@main
+ #     with:
+  #      ccache: 'true'
+   #     mixkey: 'rax3000m-cortexa7-vfpv4'
+    #    prefix: ${{ github.workspace }}/openwrt
         
     - name: Load custom feeds
       run: |
