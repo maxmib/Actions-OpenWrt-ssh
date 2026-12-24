@@ -8,7 +8,7 @@
 # Description: Build OpenWrt using GitHub Actions
 #
 
-name: Build immortalwrt rax3000qy
+name: Build immortalwrt rax3000qy without nss
 
 on:
   repository_dispatch:
@@ -28,7 +28,7 @@ env:
   REPO_URL: https://github.com/kkstone/immortalwrt-ipq50xx
   REPO_BRANCH: openwrt-21.02
   FEEDS_CONF: feeds.conf.default
-  CONFIG_FILE: rax3000qy.config
+  CONFIG_FILE: rax3000qy-immortalwrt-without-nss.config
   DIY_P1_SH: diy1.sh
   DIY_P2_SH: diy2.sh
   UPLOAD_BIN_DIR: true
