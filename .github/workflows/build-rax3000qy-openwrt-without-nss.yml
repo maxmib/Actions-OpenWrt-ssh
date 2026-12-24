@@ -8,7 +8,7 @@
 # Description: Build OpenWrt using GitHub Actions
 #
 
-name: Build openwrt rax3000qy without NSS
+name: Build rax3000qy openwrt without nss
 
 on:
   repository_dispatch:
