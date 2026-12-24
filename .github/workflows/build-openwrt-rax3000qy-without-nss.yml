@@ -202,6 +202,7 @@ jobs:
       id: package
       run: |
         cd openwrt
+        echo "# CONFIG_NF_CONNTRACK_CHAIN_EVENTS is not set" >> target/linux/ipq50xx/config-5.4
         make defconfig
         make download -j8
         find dl -size -1024c -exec ls -l {} \;
