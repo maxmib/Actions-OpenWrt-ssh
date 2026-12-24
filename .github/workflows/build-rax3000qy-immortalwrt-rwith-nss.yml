@@ -8,7 +8,7 @@
 # Description: Build OpenWrt using GitHub Actions
 #
 
-name: Build immortalwrt rax3000qy with nss
+name: Build rax3000qy immortalwrt with nss
 
 on:
   repository_dispatch:
