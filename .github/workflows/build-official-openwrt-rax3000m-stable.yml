@@ -101,8 +101,26 @@ jobs:
     - name: Update feeds
       run: cd openwrt && ./scripts/feeds update -a
 
+    - name: Sync official feeds to main commit date
+      if: (github.event.inputs.commit != null && github.event.inputs.commit != 'false') && !cancelled()
+      run: |
+        cd openwrt
+        TARGET_DATE=$(git show -s --format=%ci HEAD)
+        echo "主仓库提交时间: $TARGET_DATE"
+        for feed in packages luci routing telephony; do
+          if [ -d "feeds/$feed/.git" ]; then
+            echo "正在同步回退官方 feed: $feed ..."
+            git -C "feeds/$feed" fetch --unshallow || true
+            COMMIT_HASH=$(git -C "feeds/$feed" rev-list -n 1 --before="$TARGET_DATE" HEAD)
+            if [ -n "$COMMIT_HASH" ]; then
+              git -C "feeds/$feed" reset --hard "$COMMIT_HASH"
+            fi
+          fi
+        done
+
     - name: Install feeds
       run: cd openwrt && ./scripts/feeds install -a
+
 
     - name: Load custom configuration
       run: |
