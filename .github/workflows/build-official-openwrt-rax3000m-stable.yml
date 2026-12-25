@@ -180,18 +180,26 @@ jobs:
       run: |
         cd openwrt
 
-        # 1. 刷新 feeds 索引并强制开启 libffi
+        # 1. 如果源码树中缺少 libffi，直接从 packages feed 的最新版本把 libs/libffi 检出到 package/libs/libffi
+        if [ -z "$(find package/ feeds/ -name 'libffi' -type d)" ]; then
+          echo "检测到源码树缺少 libffi，正在从 packages feed 补充 libffi..."
+          git -C feeds/packages checkout origin/master -- libs/libffi || git -C feeds/packages checkout HEAD@{1} -- libs/libffi
+          cp -r feeds/packages/libs/libffi package/libs/libffi
+          # 恢复 feeds/packages 工作区干净，避免影响其他包
+          git -C feeds/packages reset --hard HEAD
+          git -C feeds/packages clean -fd
+        fi
+
+        # 2. 刷新包索引并强制启用 libffi
         rm -rf tmp
         ./scripts/feeds install -a
         echo "CONFIG_PACKAGE_libffi=y" >> .config
         make defconfig
 
-        # 2. 使用正确的 feed 路径编译 libffi（如果不存在则自动查找实际路径）
-        LIBFFI_TARGET=$(find package/ -maxdepth 4 -name "libffi" -type d | head -n 1)
-        echo "检测到 libffi 路径: $LIBFFI_TARGET"
-        make ${LIBFFI_TARGET}/compile -j$(nproc) V=s
+        # 3. 单独编译 libffi，确保 ffi.h 安装到 staging_dir
+        make package/libs/libffi/compile -j$(nproc) V=s
 
-        # 3. 兜底检查：确保 ffi.h 和 ffitarget.h 位于 staging_dir 的 usr/include 下
+        # 4. 兜底软链：确保 ffi.h 和 ffitarget.h 位于 staging_dir/usr/include 下
         FFI_H=$(find staging_dir/target-aarch64_cortex-a53_musl/ -name "ffi.h" | head -n 1)
         echo "找到 ffi.h 路径: $FFI_H"
         if [ -n "$FFI_H" ] && [ ! -e "staging_dir/target-aarch64_cortex-a53_musl/usr/include/ffi.h" ]; then
