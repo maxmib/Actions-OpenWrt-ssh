@@ -20,10 +20,14 @@ on:
         default: 'false'
         type: boolean
       commit:
-        description: 'Github repo commit'
+        description: 'Github repo commit (overrides tag if set)'
         required: false
-        default: 'false'        
-
+        default: 'false'
+      tag:
+        description: 'OpenWrt Release Tag (e.g. v25.12.7, leave false for branch head)'
+        required: false
+        default: 'false'
+        
 env:
   REPO_URL: https://github.com/openwrt/openwrt
   REPO_BRANCH: openwrt-25.12
@@ -79,10 +83,48 @@ jobs:
       run: |
         git clone $REPO_URL -b $REPO_BRANCH openwrt
 
-    - name: Check commit
-      if: (github.event.inputs.commit != null && github.event.inputs.commit != 'false') && !cancelled()
-      run: | 
-        cd openwrt && git reset --hard ${{github.event.inputs.commit}}
+    - name: Checkout tag or commit
+      if: ((github.event.inputs.tag != null && github.event.inputs.tag != '' && github.event.inputs.tag != 'false') || (github.event.inputs.commit != null && github.event.inputs.commit != '' && github.event.inputs.commit != 'false')) && !cancelled()
+      run: |
+        cd openwrt
+        if [ -n "${{ github.event.inputs.tag }}" ] && [ "${{ github.event.inputs.tag }}" != "false" ]; then
+          TAG_INPUT="${{ github.event.inputs.tag }}"
+          # 1. 自动去除首尾空格
+          TAG_INPUT=$(echo "$TAG_INPUT" | xargs)
+          # 2. 如果用户漏写了开头的 'v'（例如输入 25.12.7），自动补全为 v25.12.7
+          if [[ "$TAG_INPUT" =~ ^[0-9] ]]; then
+            TAG_INPUT="v$TAG_INPUT"
+            echo "自动补全前缀，目标 Tag 修正为: $TAG_INPUT"
+          fi
+
+          echo "正在拉取远端 Tags..."
+          git fetch --tags --quiet
+
+          # 3. 校验 Tag 是否真实存在
+          if git rev-parse "refs/tags/$TAG_INPUT" >/dev/null 2>&1; then
+            echo "✅ 找到有效 Tag，正在切换至: $TAG_INPUT"
+            git checkout "tags/$TAG_INPUT" -b "build-$TAG_INPUT"
+          else
+            echo "❌ 错误: 未找到名为 '$TAG_INPUT' 的 Tag！"
+            echo "当前仓库最新的 10 个可用正式版 Tag 如下，请复制后重新运行："
+            git tag -l "v25.*" "v24.*" --sort=-creatordate | head -n 10
+            exit 1
+          fi
+        fi
+
+        if [ "$TAG_INPUT" = "latest" ]; then
+          TAG_INPUT=$(git tag -l "v25.12.*" --sort=-creatordate | head -n 1)
+          echo "自动匹配当前分支最新正式版 Tag: $TAG_INPUT"
+        fi
+
+        
+        if [ -n "${{ github.event.inputs.commit }}" ] && [ "${{ github.event.inputs.commit }}" != "false" ]; then
+          echo "正在重置到指定 Commit: ${{ github.event.inputs.commit }}"
+          git reset --hard "${{ github.event.inputs.commit }}" || { echo "❌ Commit 哈希无效！"; exit 1; }
+        fi
+
+        echo "当前源码最终版本: $(git describe --tags --always)"
+
 
  #   - name: Enable build ccache
  #     uses: klever1988/cachewrtbuild@main
