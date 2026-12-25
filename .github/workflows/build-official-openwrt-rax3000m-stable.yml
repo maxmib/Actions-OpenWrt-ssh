@@ -180,17 +180,15 @@ jobs:
       run: |
         cd openwrt
 
-        # 1. 如果源码树中缺少 libffi，直接从 packages feed 的最新版本把 libs/libffi 检出到 package/libs/libffi
+        # 1. 直接从官方 packages 仓库浅克隆最新的 libs/libffi 到 package/libs/libffi
         if [ -z "$(find package/ feeds/ -name 'libffi' -type d)" ]; then
-          echo "检测到源码树缺少 libffi，正在从 packages feed 补充 libffi..."
-          git -C feeds/packages checkout origin/master -- libs/libffi || git -C feeds/packages checkout HEAD@{1} -- libs/libffi
-          cp -r feeds/packages/libs/libffi package/libs/libffi
-          # 恢复 feeds/packages 工作区干净，避免影响其他包
-          git -C feeds/packages reset --hard HEAD
-          git -C feeds/packages clean -fd
+          echo "正在从 GitHub 直接拉取 libffi..."
+          git clone --depth=1 https://github.com /tmp/openwrt-packages
+          cp -r /tmp/openwrt-packages/libs/libffi package/libs/libffi
+          rm -rf /tmp/openwrt-packages
         fi
 
-        # 2. 刷新包索引并强制启用 libffi
+        # 2. 刷新索引并强制选中 libffi
         rm -rf tmp
         ./scripts/feeds install -a
         echo "CONFIG_PACKAGE_libffi=y" >> .config
@@ -206,6 +204,7 @@ jobs:
           ln -sf "$FFI_H" staging_dir/target-aarch64_cortex-a53_musl/usr/include/ffi.h
           ln -sf "$(dirname "$FFI_H")/ffitarget.h" staging_dir/target-aarch64_cortex-a53_musl/usr/include/ffitarget.h
         fi
+
 
         # 4. 开始全量编译
         
