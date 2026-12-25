@@ -182,7 +182,7 @@ jobs:
 
         # 1. 无条件清理任何残余或断链，直接从官方 packages 仓库拉取真实的 libffi 到 package/libs/libffi
         rm -rf package/libs/libffi package/feeds/packages/libffi feeds/packages/libs/libffi /tmp/openwrt-packages
-        git clone --depth=1 --filter=blob:none --sparse https://github.com /tmp/openwrt-packages
+        git clone --depth=1 --filter=blob:none --sparse https://github.com/openwrt/packages /tmp/openwrt-packages
         git -C /tmp/openwrt-packages sparse-checkout set libs/libffi
         cp -r /tmp/openwrt-packages/libs/libffi package/libs/libffi
         rm -rf /tmp/openwrt-packages
