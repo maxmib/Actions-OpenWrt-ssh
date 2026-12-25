@@ -103,14 +103,15 @@ jobs:
         echo "当前选择的构建模式: $MODE"
 
         if [ "$MODE" = "latest" ]; then
-          echo "正在拉取远端 Tags 以匹配最新正式版..."
+          echo "正在拉取远端 Tags 以匹配当前分支 ($REPO_BRANCH) 的最新正式版..."
           git fetch --tags --quiet
-          TARGET_TAG=$(git tag -l --sort=-creatordate | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1)
+          # --merged HEAD 保证只查找属于当前分支历史中的正式版 Tag
+          TARGET_TAG=$(git tag --merged HEAD --sort=-creatordate | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1)
           if [ -z "$TARGET_TAG" ]; then
-            echo "❌ 错误: 未能获取到任何正式版 Tag！"
+            echo "❌ 错误: 当前分支 ($REPO_BRANCH) 下未找到任何已发布的正式版 Tag！"
             exit 1
           fi
-          echo "✅ 自动匹配全仓库最新正式版 Tag: $TARGET_TAG"
+          echo "✅ 自动匹配当前分支最新正式版 Tag: $TARGET_TAG"
           git checkout "tags/$TARGET_TAG" -b "build-$TARGET_TAG"
 
         elif [ "$MODE" = "custom_tag" ]; then
@@ -130,8 +131,8 @@ jobs:
             git checkout "tags/$TAG_INPUT" -b "build-$TAG_INPUT"
           else
             echo "❌ 错误: 未找到名为 '$TAG_INPUT' 的 Tag！"
-            echo "当前仓库最新的 10 个可用正式版 Tag 如下，请复制后重新运行："
-            git tag -l --sort=-creatordate | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 10
+            echo "当前分支最新的 10 个可用正式版 Tag 如下，请复制后重新运行："
+            git tag --merged HEAD --sort=-creatordate | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 10
             exit 1
           fi
 
@@ -146,6 +147,7 @@ jobs:
         fi
 
         echo "最终编译源码版本: $(git describe --tags --always)"
+
 
  #   - name: Enable build ccache
  #     uses: klever1988/cachewrtbuild@main
