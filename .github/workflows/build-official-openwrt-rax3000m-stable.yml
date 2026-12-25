@@ -179,6 +179,22 @@ jobs:
       id: compile
       run: |
         cd openwrt
+
+        # 1. 强制开启 libffi 并刷新依赖
+        echo "CONFIG_PACKAGE_libffi=y" >> .config
+        make defconfig
+
+        # 2. 单独编译并安装 libffi（确保头文件写入 staging_dir）
+        make package/libffi/compile -j$(nproc) V=s
+
+        # 3. 兜底检查：如果 ffi.h 被装在 libffi-x.x.x/include 子目录下，自动软链到 usr/include/
+        FFI_H=$(find staging_dir/target-aarch64_cortex-a53_musl/ -name "ffi.h" | head -n 1)
+        echo "找到 ffi.h 路径: $FFI_H"
+        if [ -n "$FFI_H" ] && [ ! -e "staging_dir/target-aarch64_cortex-a53_musl/usr/include/ffi.h" ]; then
+          ln -sf "$FFI_H" staging_dir/target-aarch64_cortex-a53_musl/usr/include/ffi.h
+          ln -sf "$(dirname "$FFI_H")/ffitarget.h" staging_dir/target-aarch64_cortex-a53_musl/usr/include/ffitarget.h
+        fi
+        
         echo -e "$(nproc) thread compile"
         make -j$(nproc) || make -j1 || make -j1 V=s
         echo "STATUS=success" >> $GITHUB_OUTPUT
