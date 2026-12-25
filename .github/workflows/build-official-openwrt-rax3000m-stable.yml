@@ -22,13 +22,13 @@ on:
       commit:
         description: 'Github repo commit'
         required: false
-        default: '81b148fd380b0a3fa1b6da8cb0da9d79eabce352'        
+        default: 'false'        
 
 env:
   REPO_URL: https://github.com/openwrt/openwrt
   REPO_BRANCH: master
   FEEDS_CONF: feeds.conf.default
-  CONFIG_FILE: rax3000m-stable.config
+  CONFIG_FILE: openwrt-25.12
   DIY_P1_SH: diy-part1.sh
   DIY_P2_SH: diy4.sh
   UPLOAD_BIN_DIR: true
@@ -100,38 +100,6 @@ jobs:
 
     - name: Update feeds
       run: cd openwrt && ./scripts/feeds update -a
-
-    - name: Sync official feeds to main commit date
-      if: (github.event.inputs.commit != null && github.event.inputs.commit != 'false') && !cancelled()
-      run: |
-        cd openwrt
-        TARGET_DATE=$(git show -s --format=%ci HEAD)
-        SINCE_DATE=$(date -d "$TARGET_DATE - 7 days" +"%Y-%m-%d")
-        echo "主仓库提交时间: $TARGET_DATE (初始拉取起始日期: $SINCE_DATE)"
-        for feed in packages luci routing telephony; do
-          if [ -d "feeds/$feed/.git" ]; then
-            echo "正在同步回退官方 feed: $feed ..."
-            git -C "feeds/$feed" fetch --shallow-since="$SINCE_DATE" origin || true
-            COMMIT_HASH=$(git -C "feeds/$feed" rev-list -n 1 --before="$TARGET_DATE" HEAD)
-            
-            # 如果指定日期窗口内没有提交（如低频更新的 routing/telephony），则完整拉取历史再查找
-            if [ -z "$COMMIT_HASH" ]; then
-              echo "$feed 在 $SINCE_DATE 之后无更早提交，正在完整拉取历史..."
-              git -C "feeds/$feed" fetch --unshallow origin
-              COMMIT_HASH=$(git -C "feeds/$feed" rev-list -n 1 --before="$TARGET_DATE" HEAD)
-            fi
-
-            if [ -n "$COMMIT_HASH" ]; then
-              git -C "feeds/$feed" reset --hard "$COMMIT_HASH"
-              echo "✅ $feed 已成功回退至: $(git -C "feeds/$feed" log -1 --format='%h %ci')"
-            else
-              echo "❌ 错误: $feed 仓库中不存在早于 $TARGET_DATE 的提交！"
-              exit 1
-            fi
-          fi
-        done
-
-
 
 
 
