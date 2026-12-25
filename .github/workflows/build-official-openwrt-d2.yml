@@ -65,14 +65,20 @@ jobs:
       env:
         DEBIAN_FRONTEND: noninteractive
       run: |
-        sudo rm -rf /etc/apt/sources.list.d/* /usr/share/dotnet /usr/local/lib/android /opt/ghc
         sudo -E apt-get -qq update
-        sudo -E apt-get -qq install $(curl -fsSL git.io/depends-ubuntu-2004)
+        sudo -E apt-get -qq install ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential \
+        bzip2 ccache cmake cpio curl device-tree-compiler fastjar flex gawk gettext gcc-multilib g++-multilib \
+        git gperf haveged help2man intltool libc6-dev-i386 libelf-dev libglib2.0-dev libgmp3-dev libltdl-dev \
+        libmpc-dev libmpfr-dev libncurses5-dev libncursesw5-dev libreadline-dev libssl-dev libtool lrzsz \
+        mkisofs msmtp nano ninja-build p7zip p7zip-full patch pkgconf python2.7 python3 python3-pyelftools \
+        libpython3-dev qemu-utils rsync scons squashfs-tools subversion swig texinfo uglifyjs upx-ucl unzip \
+        vim wget xmlto xxd zlib1g-dev python3-setuptools
         sudo -E apt-get -qq autoremove --purge
         sudo -E apt-get -qq clean
+        sudo rm -rf /etc/apt/sources.list.d/* /usr/local/lib/android /opt/ghc /usr/share/dotnet /usr/local/graalvm /usr/local/.ghcup \
+        /usr/local/share/powershell /usr/local/share/chromium /usr/local/lib/node_modules
         sudo timedatectl set-timezone "$TZ"
-        sudo mkdir -p /workdir
-        sudo chown $USER:$GROUPS /workdir
+        sudo chown $USER:$GROUPS $GITHUB_WORKSPACE   
 
     - name: Clone source code
       working-directory: /workdir
@@ -90,14 +96,15 @@ jobs:
         echo "当前选择的构建模式: $MODE"
 
         if [ "$MODE" = "latest" ]; then
-          echo "正在拉取远端 Tags 以匹配最新正式版..."
+          echo "正在拉取远端 Tags 以匹配当前分支 ($REPO_BRANCH) 的最新正式版..."
           git fetch --tags --quiet
-          TARGET_TAG=$(git tag -l --sort=-creatordate | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1)
+          # --merged HEAD 保证只查找属于当前分支历史中的正式版 Tag
+          TARGET_TAG=$(git tag --merged HEAD --sort=-creatordate | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1)
           if [ -z "$TARGET_TAG" ]; then
-            echo "❌ 错误: 未能获取到任何正式版 Tag！"
+            echo "❌ 错误: 当前分支 ($REPO_BRANCH) 下未找到任何已发布的正式版 Tag！"
             exit 1
           fi
-          echo "✅ 自动匹配全仓库最新正式版 Tag: $TARGET_TAG"
+          echo "✅ 自动匹配当前分支最新正式版 Tag: $TARGET_TAG"
           git checkout "tags/$TARGET_TAG" -b "build-$TARGET_TAG"
 
         elif [ "$MODE" = "custom_tag" ]; then
@@ -117,8 +124,8 @@ jobs:
             git checkout "tags/$TAG_INPUT" -b "build-$TAG_INPUT"
           else
             echo "❌ 错误: 未找到名为 '$TAG_INPUT' 的 Tag！"
-            echo "当前仓库最新的 10 个可用正式版 Tag 如下，请复制后重新运行："
-            git tag -l --sort=-creatordate | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 10
+            echo "当前分支最新的 10 个可用正式版 Tag 如下，请复制后重新运行："
+            git tag --merged HEAD --sort=-creatordate | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 10
             exit 1
           fi
 
@@ -133,6 +140,7 @@ jobs:
         fi
 
         echo "最终编译源码版本: $(git describe --tags --always)"
+
 
  #   - name: Enable build ccache
  #     uses: klever1988/cachewrtbuild@main
