@@ -26,9 +26,9 @@ on:
 
 env:
   REPO_URL: https://github.com/openwrt/openwrt
-  REPO_BRANCH: master
+  REPO_BRANCH: openwrt-25.12
   FEEDS_CONF: feeds.conf.default
-  CONFIG_FILE: openwrt-25.12
+  CONFIG_FILE: rax3000m-stable.config
   DIY_P1_SH: diy-part1.sh
   DIY_P2_SH: diy4.sh
   UPLOAD_BIN_DIR: true
