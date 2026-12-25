@@ -180,15 +180,26 @@ jobs:
       run: |
         cd openwrt
 
-        # 1. 确保 feeds 中的 libffi 已安装软链接到 package/feeds/packages/libffi
-        ./scripts/feeds install libffi
+        # 1. 无条件清理任何残余或断链，直接从官方 packages 仓库拉取真实的 libffi 到 package/libs/libffi
+        rm -rf package/libs/libffi package/feeds/packages/libffi feeds/packages/libs/libffi /tmp/openwrt-packages
+        git clone --depth=1 --filter=blob:none --sparse https://github.com /tmp/openwrt-packages
+        git -C /tmp/openwrt-packages sparse-checkout set libs/libffi
+        cp -r /tmp/openwrt-packages/libs/libffi package/libs/libffi
+        rm -rf /tmp/openwrt-packages
+
+        # 验证 Makefile 真实存在（非断链）
+        test -s package/libs/libffi/Makefile && echo "✅ libffi Makefile 已就绪"
+
+        # 2. 刷新包索引并强制选中 libffi
+        rm -rf tmp
+        ./scripts/feeds install -a
         echo "CONFIG_PACKAGE_libffi=y" >> .config
         make defconfig
 
-        # 2. 单独编译 feeds 里的 libffi，确保 ffi.h 安装到 staging_dir
-        make package/feeds/packages/libffi/compile -j$(nproc) V=s
+        # 3. 单独编译 libffi，确保 ffi.h 安装到 staging_dir
+        make package/libs/libffi/compile -j$(nproc) V=s
 
-        # 3. 兜底软链：确保 ffi.h 和 ffitarget.h 位于 staging_dir/usr/include 下
+        # 4. 兜底软链：确保 ffi.h 和 ffitarget.h 位于 staging_dir/usr/include 下
         FFI_H=$(find staging_dir/target-aarch64_cortex-a53_musl/ -name "ffi.h" | head -n 1)
         echo "找到 ffi.h 路径: $FFI_H"
         if [ -n "$FFI_H" ] && [ ! -e "staging_dir/target-aarch64_cortex-a53_musl/usr/include/ffi.h" ]; then
