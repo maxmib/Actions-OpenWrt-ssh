@@ -8,7 +8,7 @@
 # Description: Build OpenWrt using GitHub Actions
 #
 
-name: Build official openwrt rax3000m fix  
+name: Build official openwrt rax3000m itb snapshot  
 
 on:
   repository_dispatch:
