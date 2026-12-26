@@ -8,7 +8,7 @@
 # Description: Build OpenWrt using GitHub Actions
 #
 
-name: Build official openwrt tr3000 fix 
+name: Build official openwrt tr3000-v1-ubootmood snapshot 
 
 on:
   repository_dispatch:
