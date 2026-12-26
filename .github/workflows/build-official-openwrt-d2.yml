@@ -8,7 +8,7 @@
 # Description: Build OpenWrt using GitHub Actions
 #
 
-name: Build official openwrt d2
+name: Build official openwrt d2 stable
 
 on:
   repository_dispatch:
