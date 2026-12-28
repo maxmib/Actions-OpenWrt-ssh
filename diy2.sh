@@ -46,6 +46,13 @@ fi
 mkdir -p package/base-files/files/etc/uci-defaults
 cat << 'EOF' > package/base-files/files/etc/uci-defaults/99-custom-ssr-trigger
 #!/bin/sh
+
+# 1. 修复客户端主页面 (client.lua) 保存后不触发重启的问题
+CLIENT_LUA="/usr/lib/lua/luci/model/cbi/shadowsocksr/client.lua"
+if [ -f "$CLIENT_LUA" ] && ! grep -q "m.on_after_commit" "$CLIENT_LUA"; then
+    sed -i '/^return m/i m.on_after_commit = function(self)\n\tluci.sys.call("/etc/init.d/shadowsocksr restart >/dev/null 2>&1 &")\nend\n' "$CLIENT_LUA"
+fi
+
 uci -q delete ucitrack.@shadowsocksr[0] 2>/dev/null || true
 uci add ucitrack shadowsocksr
 uci set ucitrack.@shadowsocksr[-1].init='shadowsocksr'
