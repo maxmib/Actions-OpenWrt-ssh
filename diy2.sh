@@ -42,6 +42,8 @@ else
 fi
 
 
+#or use below code in workflow 
+#printf '#!/bin/sh\nCLIENT_LUA="/usr/lib/lua/luci/model/cbi/shadowsocksr/client.lua"\nif [ -f "$CLIENT_LUA" ] && ! grep -q "m.on_after_commit" "$CLIENT_LUA"; then\n    sed -i '\''/^return m/i m.on_after_commit = function(self)\\n\\tluci.sys.call("/etc/init.d/shadowsocksr restart >/dev/null 2>&1 &")\\nend\\n'\'' "$CLIENT_LUA"\n    rm -rf /tmp/luci-indexcache /tmp/luci-modulecache/*\nfi\nuci -q delete ucitrack.@shadowsocksr[0] 2>/dev/null || true\nuci add ucitrack shadowsocksr\nuci set ucitrack.@shadowsocksr[-1].init="shadowsocksr"\nuci commit ucitrack\nexit 0\n' > package/base-files/files/etc/uci-defaults/99-custom-ssr-trigger && chmod +x package/base-files/files/etc/uci-defaults/99-custom-ssr-trigger
 
 mkdir -p package/base-files/files/etc/uci-defaults
 cat << 'EOF' > package/base-files/files/etc/uci-defaults/99-custom-ssr-trigger
