@@ -28,4 +28,4 @@ git clone https://github.com/jerrykuku/luci-app-argon-config.git  package/luci-a
 git clone https://github.com/honwen/luci-app-aliddns.git  package/luci-app-aliddns
 #git clone https://github.com/ximiTech/luci-app-msd_lite.git  package/luci-app-msd_lite
 #git clone https://github.com/maxmib/luci-app-msd.git package/luci-app-msd_lite
-git clone https://github.com/maxmib/luci-app-msd-lite.git package/luci-app-msd_lite
+git clone -b openwrt-21.02 https://github.com/maxmib/luci-app-msd-lite.git package/luci-app-msd_lite
