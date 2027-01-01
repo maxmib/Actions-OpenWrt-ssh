@@ -33,19 +33,24 @@ if [ -f "$SSR_RULES" ]; then
     }
     {
         if ($0 ~ /echo "# (WAN_BP_IP|LAN_AC_IP|LAN_BP_IP|WAN_FW_IP|LAN_FP_IP|LAN_GM_IP):/) {
-            sub(/echo "# /, "append_nftables_comment \"")
-            sub(/: \$/, "\" \"$")
-            sub(/ >> "\$NFTABLES_RULES_FILE"/, "\"")
+            line = $0
+            while (match(line, /(WAN_BP_IP|LAN_AC_IP|LAN_BP_IP|WAN_FW_IP|LAN_FP_IP|LAN_GM_IP)/)) {
+                var = substr(line, RSTART, RLENGTH)
+                print "\tappend_nftables_comment \"" var "\" \"$" var "\""
+                line = substr(line, RSTART + RLENGTH * 2 + 5)
+            }
+            next
         }
         print
     }' "$SSR_RULES" > "${SSR_RULES}.tmp" && mv "${SSR_RULES}.tmp" "$SSR_RULES"
     chmod +x "$SSR_RULES"
-    echo "✅ 已成功修补 ssr-rules 多行注释持久化 Bug"
+    echo "✅ 已成功修补 ssr-rules 多行注释持久化 Bug，修补后代码片段如下："
     grep -n -C 5 "append_nftables_comment" "$SSR_RULES"
 else
     echo "❌ 错误：未找到 $SSR_RULES"
     exit 1
 fi
+
 
 
 #sed -i '$a src-git small https://github.com/xiaorouji/openwrt-passwall' feeds.conf.default
